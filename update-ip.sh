@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 
 # Listener sicherstellen
 if ! tmux has-session -t penelope 2>/dev/null; then
-  tmux new-session -d -s penelope 'penelope -i 0.0.0.0 -p 4444' >/dev/null 2>&1 || true
+  tmux new-session -d -s penelope 'python3 /home/theo/lab-ip/bin/penelope.py -i 0.0.0.0 -p 4444' >/dev/null 2>&1 || true
 fi
 
 # Tunnel sicherstellen (publiziert Endpoint nach GitHub)
