@@ -27,6 +27,18 @@ while true; do
   done
 
   if [ -n "$EP" ]; then
+    # Health-Check: Endpoint muss wirklich zum lokalen Listener durchreichen.
+    # (Ein kurzer Connect erzeugt in Penelope ggf. "Invalid shell" - harmlos.)
+    HC_OK=0
+    EP_HOST="${EP%:*}"; EP_PORT="${EP##*:}"
+    for hc in 1 2 3 4 5; do
+      if timeout 5 bash -lc "echo >/dev/tcp/${EP_HOST}/${EP_PORT}" 2>/dev/null; then HC_OK=1; break; fi
+      sleep 2
+    done
+    if [ "$HC_OK" -ne 1 ]; then
+      echo "$(date -Is) tunnel endpoint not locally reachable ($EP), publishing anyway" >> "$LOG"
+    fi
+
     LAN_IP=$(hostname -I 2>/dev/null | awk '{print $1}')
     PUB_IP=$(curl -4 -sS --max-time 5 https://api.ipify.org 2>/dev/null || true)
     {
@@ -44,9 +56,13 @@ while true; do
     echo "$(date -Is) tunnel up $EP" >> "$LOG"
   else
     echo "$(date -Is) tunnel failed to start" >> "$LOG"
+    kill "$PID" 2>/dev/null || true
+    wait "$PID" 2>/dev/null || true
+    sleep 5
+    continue
   fi
 
-  # wait for ssh to exit (tunnel died / expired)
+  # Nur auf SSH-Prozess achten; lokaler Healthcheck ist zu unzuverlaessig.
   wait "$PID" 2>/dev/null || true
   echo "$(date -Is) tunnel down, restarting" >> "$LOG"
   sleep 5
