@@ -1,2 +1,3 @@
-fieds-2003-df-7701-5f89-35b1-6387-6f1-eac1.run.pinggy-free.link:46191
-192.168.2.165
+pdbcf-2003-df-7701-5f30-a672-5b62-7296-ae1d.run.pinggy-free.link:37161
+217.251.57.230
+192.168.2.153
